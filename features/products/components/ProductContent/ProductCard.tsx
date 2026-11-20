@@ -152,9 +152,9 @@ const sizes = variantsForSelectedColor
       {/* Product Details */}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         {/* Product Title */}
-        <h3 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-foreground">
+        <h2 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-foreground">
           {product.title}
-        </h3>
+        </h2>
 
         {/* Price */}
         <p className="mt-2 text-lg font-semibold tracking-tight text-foreground tabular-nums">
@@ -200,7 +200,7 @@ const sizes = variantsForSelectedColor
 
           {/* Size Selector */}
           {sizes.length === 1 ? (
-            <span className="flex h-8 w-18 shrink-0 items-center justify-center rounded-xl border border-input bg-transparent px-3 text-sm font-medium whitespace-nowrap border-border bg-background shadow-none dark:bg-input/30">
+            <span className="flex h-8 w-18 shrink-0 items-center justify-center rounded-xl border  px-3 text-sm font-medium whitespace-nowrap border-border bg-background shadow-none dark:bg-input/30">
               {sizes[0].toUpperCase()}
             </span>
           ) : sizes.length > 1 ? (
@@ -230,7 +230,7 @@ const sizes = variantsForSelectedColor
           {/* Add to Cart */}
           <CartButton
             ariaLabel={`Add ${product.title} to cart`}
-            onClick={()=>handleAddToCart(product, selectedVariant)}
+            onClick={() => handleAddToCart(product, selectedVariant)}
           />
         </div>
       </div>

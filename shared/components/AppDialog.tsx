@@ -22,7 +22,7 @@ export default function AppDialog({
   onOpenChange,
   title,
   children,
-  confirmOpen,
+  confirmOpen=false,
 }: AppDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
