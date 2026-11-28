@@ -3,11 +3,19 @@ import type { CategorySuccessResponse, CategoryErrorResponse } from "../types";
 import { AppError } from "@/lib/AppError";
 
 export async function addCategory(data: CategoryFormValues): Promise<CategorySuccessResponse["data"]> {
+
+
+  const formData = new FormData();
+  formData.append("title", data.title);
+  if (data.iconFile) formData.append("iconFile", data.iconFile);
+  else if (data.iconUrl) formData.append("iconUrl", data.iconUrl);
+
+
   try {
     const response = await fetch("/api/category", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify(formData),
     });
 
     const result = await response.json() as CategorySuccessResponse | CategoryErrorResponse;

@@ -1,8 +1,14 @@
 import connectDB from "@/lib/db/connect";
 import Category from "@/lib/db/models/Category";
 import { AppError } from "@/lib/AppError";
+import { resolveIconUrl } from "./ResolveIcon";
 
-export async function updateCategory(id: string, title: string, iconUrl: string) {
+export async function updateCategory(
+  id: string,
+  title: string,
+  iconUrl?: string | null,
+  iconFile?: File | null
+) {
   await connectDB();
 
   const category = await Category.findById(id);
@@ -10,13 +16,10 @@ export async function updateCategory(id: string, title: string, iconUrl: string)
     throw new AppError("Category not found", 404);
   }
 
-  const duplicate = await Category.findOne({ title, _id: { $ne: id } });
-  if (duplicate) {
-    throw new AppError("Category with this title already exists", 400);
-  }
+  const finalIconUrl = await resolveIconUrl(iconUrl, iconFile);
 
   category.title = title;
-  category.iconUrl = iconUrl;
+  category.iconUrl = finalIconUrl;
   await category.save();
 
   return category;

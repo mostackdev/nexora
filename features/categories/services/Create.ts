@@ -1,8 +1,13 @@
 import connectDB from "@/lib/db/connect";
 import Category from "@/lib/db/models/Category";
 import { AppError } from "@/lib/AppError";
+import { resolveIconUrl } from "./ResolveIcon";
 
-export async function createCategory(title: string, iconUrl: string) {
+export async function createCategory(
+  title: string,
+  iconUrl?: string | null,
+  iconFile?: File | null
+) {
   await connectDB();
 
   const existingCategory = await Category.findOne({ title });
@@ -10,7 +15,9 @@ export async function createCategory(title: string, iconUrl: string) {
     throw new AppError("Category with this title already exists", 400);
   }
 
-  const category = await Category.create({ title, iconUrl });
+  const finalIconUrl = await resolveIconUrl(iconUrl, iconFile);
+
+  const category = await Category.create({ title, iconUrl: finalIconUrl });
 
   return category;
 }
