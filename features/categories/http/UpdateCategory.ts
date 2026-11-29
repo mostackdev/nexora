@@ -6,8 +6,7 @@ export async function updateCategory(
   id: string,
   data: CategoryFormValues
 ): Promise<CategorySuccessResponse["data"]> {
-
-    const formData = new FormData();
+  const formData = new FormData();
   formData.append("title", data.title);
   if (data.iconFile) formData.append("iconFile", data.iconFile);
   else if (data.iconUrl) formData.append("iconUrl", data.iconUrl);
@@ -15,8 +14,7 @@ export async function updateCategory(
   try {
     const response = await fetch(`/api/category/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
+      body: formData,
     });
 
     const result = (await response.json()) as

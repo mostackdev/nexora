@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { AppError } from "@/lib/AppError";
 import { updateCategory } from "@/features/categories/services/Update";
 import { deleteCategory } from "@/features/categories/services/Delete";
+import { uploadImage } from "@/lib/cloudinary";
 import type { CategorySuccessResponse, CategoryErrorResponse } from "@/features/categories/types";
 
 export async function PUT(
@@ -10,13 +11,26 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
-    const { title, iconUrl } = await request.json();
+    const formData = await request.formData();
+    const title = formData.get("title") as string | null;
+    const iconFile = formData.get("iconFile") as File | null;
+    const iconUrl = formData.get("iconUrl") as string | null;
 
-    if (!title || !iconUrl) {
-      throw new AppError("Title and Icon URL are required", 400);
+    if (!title) {
+      throw new AppError("Title is required", 400);
     }
 
-    const category = await updateCategory(id, title, iconUrl);
+    let finalIconUrl: string;
+
+    if (iconFile) {
+      finalIconUrl = await uploadImage(iconFile, "nexora/categories");
+    } else if (iconUrl) {
+      finalIconUrl = iconUrl;
+    } else {
+      throw new AppError("An image URL or file is required", 400);
+    }
+
+    const category = await updateCategory(id, title, finalIconUrl);
 
     return NextResponse.json<CategorySuccessResponse>({
       success: true,

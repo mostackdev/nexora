@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useColorStore } from "../../../store/useColorStore";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,13 +30,8 @@ export default function VariantForm({
   onSubmit,
   onCancel,
 }: VariantFormProps) {
-  const [imageError, setImageError] = useState(false);
-
-const color = useColorStore((state) => state.color);
-const colorName = useColorStore((state) => state.colorName);
-const setColorDetails = useColorStore(
-  (state) => state.setColorDetails
-);
+  const color = useColorStore((state) => state.color);
+  const colorName = useColorStore((state) => state.colorName);
 
   const {
     register,
@@ -54,33 +49,37 @@ const setColorDetails = useColorStore(
       colorName: defaultValues?.colorName ?? "",
       size: defaultValues?.size ?? "",
       image: defaultValues?.image ?? "",
+      imageFile: defaultValues?.imageFile ?? undefined,
       stock: defaultValues?.stock,
     },
   });
 
-useEffect(() => {
-  register("color");
-  register("colorName");
-}, [register]);
+  useEffect(() => {
+    register("color");
+    register("colorName");
+    register("image");
+    register("imageFile");
+  }, [register]);
 
-useEffect(() => {
-  if (color) {
-    setValue("color", color, {
-      shouldValidate: true,
+  useEffect(() => {
+    if (color) {
+      setValue("color", color, {
+        shouldValidate: true,
+      });
+    }
+
+    setValue("colorName", colorName, {
+      shouldValidate: !!colorName,
     });
-  }
-
-  setValue("colorName", colorName, {
-    shouldValidate: !!colorName,
-  });
-}, [color, colorName, setValue]);
+  }, [color, colorName, setValue]);
 
   const imageUrl = watch("image");
+  const imageFile = watch("imageFile");
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="space-y-4 px-3.5 py-4">
-        <ColorSelect 
+        <ColorSelect
           errorMessage={errors.color?.message || errors.colorName?.message}
         />
 
@@ -142,13 +141,23 @@ useEffect(() => {
         {/* Image */}
         <AppImagePreview
           id="variant-image"
-          label="Image URL"
-          imageUrl={imageUrl}
-          imageError={imageError}
-          onImageError={() => setImageError(true)}
-          error={errors.image?.message}
+          label="Variant image"
+          urlValue={imageUrl}
+          file={imageFile}
+          error={errors.image?.message ?? errors.imageFile?.message}
           fit="cover"
-          {...register("image")}
+          onUrlChange={(value) =>
+            setValue("image", value, {
+              shouldDirty: true,
+              shouldValidate: !!errors.image,
+            })
+          }
+          onFileChange={(file) =>
+            setValue("imageFile", file, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
         />
 
         {/* Footer */}
@@ -158,7 +167,6 @@ useEffect(() => {
             variant="outline"
             onClick={() => {
               reset();
-              setImageError(false);
               onCancel();
             }}
             className="h-9 rounded-md px-3.5 text-sm font-medium"

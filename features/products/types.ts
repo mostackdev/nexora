@@ -6,6 +6,7 @@ export type Variant = {
   colorName: string;
   size: string | number;
   image: string;
+  imageFile?: File;
   stock: number;
 };
 

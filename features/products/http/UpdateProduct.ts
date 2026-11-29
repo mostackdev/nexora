@@ -3,21 +3,39 @@ import type { ProductErrorResponse, ProductSuccessResponse } from "../types";
 import type { ProductFormValues } from "../validations/productSchema";
 import { useVariantStore } from "../store/useDraftVariantStore";
 
-
 export async function updateProduct(
   id: string,
   data: ProductFormValues
 ): Promise<ProductSuccessResponse["data"]> {
   try {
     const { draft } = useVariantStore.getState();
-    const payload = {
-      ...data,
-      variants: draft ?? [],
-    };
+    const variants = draft ?? [];
+
+    const formData = new FormData();
+    formData.append("title", data.title);
+    formData.append("categoryId", data.categoryId);
+    formData.append("price", String(data.price));
+    formData.append("gender", data.gender);
+
+    const serializedVariants = variants.map((variant, index) => {
+      if (variant.imageFile) {
+        formData.append(`variantImage_${index}`, variant.imageFile);
+      }
+
+      return {
+        color: variant.color,
+        colorName: variant.colorName,
+        size: variant.size,
+        image: variant.image,
+        stock: variant.stock,
+      };
+    });
+
+    formData.append("variants", JSON.stringify(serializedVariants));
+
     const response = await fetch(`/api/product/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: formData,
     });
     const result = (await response.json()) as ProductSuccessResponse | ProductErrorResponse;
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { AppError } from "@/lib/AppError";
+import { uploadImage } from "@/lib/cloudinary";
 
 import { createProduct } from "@/features/products/services/Create";
 import { getProducts } from "@/features/products/services/Read";
@@ -10,12 +11,21 @@ import type {
   ProductErrorResponse,
   ProductsSuccessResponse,
   ProductSuccessResponse,
+  Variant,
 } from "@/features/products/types";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const payload = productSchema.safeParse(body);
+    const formData = await request.formData();
+
+    const rawProduct = {
+      title: formData.get("title"),
+      categoryId: formData.get("categoryId"),
+      price: Number(formData.get("price")),
+      gender: formData.get("gender"),
+    };
+
+    const payload = productSchema.safeParse(rawProduct);
     if (!payload.success) {
       throw new AppError(
         payload.error.issues[0]?.message ?? "Invalid product data",
@@ -23,9 +33,26 @@ export async function POST(request: Request) {
       );
     }
 
+    const rawVariants = JSON.parse(
+      (formData.get("variants") as string) || "[]"
+    ) as Variant[];
+
+    const variants = await Promise.all(
+      rawVariants.map(async (variant, index) => {
+        const file = formData.get(`variantImage_${index}`) as File | null;
+
+        if (file && file.size > 0) {
+          const uploadedUrl = await uploadImage(file, "nexora/products");
+          return { ...variant, image: uploadedUrl };
+        }
+
+        return variant;
+      })
+    );
+
     const product = await createProduct({
       ...payload.data,
-      variants: body.variants ?? [],
+      variants,
     });
 
     return NextResponse.json<ProductSuccessResponse>(

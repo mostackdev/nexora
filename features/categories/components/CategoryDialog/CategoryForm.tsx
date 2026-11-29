@@ -37,6 +37,7 @@ export default function CategoryForm({
     handleSubmit,
     watch,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
@@ -44,10 +45,12 @@ export default function CategoryForm({
     defaultValues: {
       title: defaultValues?.title ?? "",
       iconUrl: defaultValues?.iconUrl ?? "",
+      iconFile: defaultValues?.iconFile ?? undefined
     },
   });
 
   const iconUrl = watch("iconUrl");
+  const iconFile = watch("iconFile")
 
   useEffect(() => {
     reset({
@@ -93,14 +96,20 @@ export default function CategoryForm({
               )}
             </div>
 
-            <AppImagePreview
-              id="iconUrl"
-              label="Icon URL"
-              imageUrl={iconUrl}
-              error={errors.iconUrl?.message}
-              alt="Category icon preview"
-              {...register("iconUrl")}
-            />
+<AppImagePreview
+  urlValue={iconUrl}
+  file={iconFile}
+  error={errors.iconUrl?.message ?? errors.iconFile?.message}
+  onUrlChange={(value) =>
+    setValue("iconUrl", value, {
+      shouldDirty: true,
+      shouldValidate: !!errors.iconUrl,
+    })
+  }
+  onFileChange={(f) =>
+    setValue("iconFile", f, { shouldDirty: true, shouldValidate: true })
+  }
+/>
           </div>
         </section>
 

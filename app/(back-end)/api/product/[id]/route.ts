@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { AppError } from "@/lib/AppError";
+import { uploadImage } from "@/lib/cloudinary";
 
 import { deleteProduct } from "@/features/products/services/Delete";
 import { updateProduct } from "@/features/products/services/Update";
@@ -9,6 +10,7 @@ import { productSchema } from "@/features/products/validations/productSchema";
 import type {
   ProductErrorResponse,
   ProductSuccessResponse,
+  Variant,
 } from "@/features/products/types";
 
 type RouteContext = {
@@ -21,9 +23,16 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
-    const body = await request.json();
+    const formData = await request.formData();
 
-    const payload = productSchema.safeParse(body);
+    const rawProduct = {
+      title: formData.get("title"),
+      categoryId: formData.get("categoryId"),
+      price: Number(formData.get("price")),
+      gender: formData.get("gender"),
+    };
+
+    const payload = productSchema.safeParse(rawProduct);
     if (!payload.success) {
       throw new AppError(
         payload.error.issues[0]?.message ?? "Invalid product data",
@@ -31,9 +40,26 @@ export async function PUT(
       );
     }
 
+    const rawVariants = JSON.parse(
+      (formData.get("variants") as string) || "[]"
+    ) as Variant[];
+
+    const variants = await Promise.all(
+      rawVariants.map(async (variant, index) => {
+        const file = formData.get(`variantImage_${index}`) as File | null;
+
+        if (file && file.size > 0) {
+          const uploadedUrl = await uploadImage(file, "nexora/products");
+          return { ...variant, image: uploadedUrl };
+        }
+
+        return variant;
+      })
+    );
+
     const product = await updateProduct(id, {
       ...payload.data,
-      variants: body.variants ?? [],
+      variants,
     });
 
     return NextResponse.json<ProductSuccessResponse>({

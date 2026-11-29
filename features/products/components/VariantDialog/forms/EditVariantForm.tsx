@@ -73,7 +73,8 @@ useEffect(() => {
       color: data.color,
       colorName: data.colorName,
       size: data.size,
-      image: data.image,
+      image: data.image ?? "",
+      imageFile: data.imageFile,
       stock: data.stock,
     };
 
@@ -90,6 +91,7 @@ useEffect(() => {
         colorName: variant.colorName,
         size: String(variant.size),
         image: variant.image,
+        imageFile: variant.imageFile,
         stock: variant.stock,
       }}
       submitLabel="Save Changes"

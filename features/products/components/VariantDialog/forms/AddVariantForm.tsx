@@ -49,7 +49,8 @@ if (hasColorConflict) {
       color: data.color,
       colorName: data.colorName,
       size: data.size,
-      image: data.image,
+      image: data.image ?? "",
+      imageFile: data.imageFile,
       stock: Number(data.stock),
     };
 
