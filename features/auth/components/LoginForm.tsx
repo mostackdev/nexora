@@ -77,16 +77,7 @@ export default function LoginForm() {
 
       {/* Password */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
           <Label htmlFor="password">Password</Label>
-
-          <button
-            type="button"
-            className="text-sm font-medium text-primary transition-opacity hover:opacity-80 cursor-pointer"
-          >
-            Forgot password?
-          </button>
-        </div>
 
         <div className="relative">
           <Lock
