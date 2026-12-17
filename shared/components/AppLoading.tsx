@@ -16,7 +16,7 @@ export default function AppLoading({ isAdmin }: { isAdmin?: boolean }) {
 
         {/* Favicon */}
         <img
-          src="https://res.cloudinary.com/dsnbjtkts/image/upload/v1789643151/d1d3c978-8e27-40b2-b02f-f657756a3ddf_fbjcy8.png"
+          src="https://res.cloudinary.com/dsnbjtkts/image/upload/v1797545300/copy_of_d1d3c978-8e27-40b2-b02f-f657756a3ddf_ff8xm3.webp"
           alt="Loading..."
           className="relative h-8 w-8 animate-pulse rounded-full object-contain"
         />
